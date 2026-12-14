@@ -1,0 +1,63 @@
+/**
+ * Paddle.jack - the black bar at the bottom of the screen that the player
+ * moves left and right with the arrow keys. Moves 4 pixels per step and
+ * only redraws the 4-pixel strips that change, which keeps it fast.
+ */
+class Paddle {
+    field int x;       // left edge
+    field int y;       // top edge (constant)
+    field int width;   // width in pixels
+
+    /** Creates a paddle in the middle of the bottom of the screen. */
+    constructor Paddle new() {
+        let x = 232;
+        let y = 240;
+        let width = 48;
+        do draw();
+        return this;
+    }
+
+    /** Frees the memory of this paddle. */
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void draw() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + width, y + 7);
+        return;
+    }
+
+    /** Moves the paddle 4 pixels to the left (stops at the screen edge). */
+    method void moveLeft() {
+        if (x > 4) {
+            do Screen.setColor(false);
+            do Screen.drawRectangle((x + width) - 3, y, x + width, y + 7);
+            let x = x - 4;
+            do Screen.setColor(true);
+            do Screen.drawRectangle(x, y, x + 3, y + 7);
+        }
+        return;
+    }
+
+    /** Moves the paddle 4 pixels to the right (stops at the screen edge). */
+    method void moveRight() {
+        if ((x + width) < 507) {
+            do Screen.setColor(false);
+            do Screen.drawRectangle(x, y, x + 3, y + 7);
+            let x = x + 4;
+            do Screen.setColor(true);
+            do Screen.drawRectangle((x + width) - 3, y, x + width, y + 7);
+        }
+        return;
+    }
+
+    method int getLeft() {
+        return x;
+    }
+
+    method int getRight() {
+        return x + width;
+    }
+}

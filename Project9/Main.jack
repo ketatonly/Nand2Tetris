@@ -1,0 +1,15 @@
+/**
+ * Main.jack - entry point of the "Catch" game.
+ * Author: Keti Shavelashvili
+ * Creates a Game object, runs it until the player loses or presses ESC,
+ * and then frees the memory.
+ */
+class Main {
+    function void main() {
+        var Game game;
+        let game = Game.new();
+        do game.run();
+        do game.dispose();
+        return;
+    }
+}

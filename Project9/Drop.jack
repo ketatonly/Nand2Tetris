@@ -1,0 +1,57 @@
+/**
+ * Drop.jack - one falling 10x10 block. It falls 'speed' pixels per frame and
+ * has "landed" when its bottom edge reaches the paddle's row (y = 240).
+ */
+class Drop {
+    field int x, y;    // top-left corner
+    field int speed;   // pixels per frame
+
+    /** Creates a drop at column ax, just below the score line. */
+    constructor Drop new(int ax, int aspeed) {
+        let x = ax;
+        let y = 14;
+        let speed = aspeed;
+        do draw();
+        return this;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void draw() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + 9, y + 9);
+        return;
+    }
+
+    method void erase() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + 9, y + 9);
+        return;
+    }
+
+    /** Moves the drop down. It is not drawn once it has landed, so it never
+     *  paints over the paddle. */
+    method void fall() {
+        do erase();
+        let y = y + speed;
+        if ((y + 9) < 240) {
+            do draw();
+        }
+        return;
+    }
+
+    method boolean hasLanded() {
+        return (y + 9) > 239;
+    }
+
+    method int getLeft() {
+        return x;
+    }
+
+    method int getRight() {
+        return x + 9;
+    }
+}

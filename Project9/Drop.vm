@@ -1,0 +1,106 @@
+function Drop.new 0
+    push constant 3
+    call Memory.alloc 1
+    pop pointer 0
+    push argument 0
+    pop this 0
+    push constant 14
+    pop this 1
+    push argument 1
+    pop this 2
+    push pointer 0
+    call Drop.draw 1
+    pop temp 0
+    push pointer 0
+    return
+function Drop.dispose 0
+    push argument 0
+    pop pointer 0
+    push pointer 0
+    call Memory.deAlloc 1
+    pop temp 0
+    push constant 0
+    return
+function Drop.draw 0
+    push argument 0
+    pop pointer 0
+    push constant 1
+    neg
+    call Screen.setColor 1
+    pop temp 0
+    push this 0
+    push this 1
+    push this 0
+    push constant 9
+    add
+    push this 1
+    push constant 9
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    push constant 0
+    return
+function Drop.erase 0
+    push argument 0
+    pop pointer 0
+    push constant 0
+    call Screen.setColor 1
+    pop temp 0
+    push this 0
+    push this 1
+    push this 0
+    push constant 9
+    add
+    push this 1
+    push constant 9
+    add
+    call Screen.drawRectangle 4
+    pop temp 0
+    push constant 0
+    return
+function Drop.fall 0
+    push argument 0
+    pop pointer 0
+    push pointer 0
+    call Drop.erase 1
+    pop temp 0
+    push this 1
+    push this 2
+    add
+    pop this 1
+    push this 1
+    push constant 9
+    add
+    push constant 240
+    lt
+    not
+    if-goto Drop_1
+    push pointer 0
+    call Drop.draw 1
+    pop temp 0
+    goto Drop_0
+label Drop_1
+label Drop_0
+    push constant 0
+    return
+function Drop.hasLanded 0
+    push argument 0
+    pop pointer 0
+    push this 1
+    push constant 9
+    add
+    push constant 239
+    gt
+    return
+function Drop.getLeft 0
+    push argument 0
+    pop pointer 0
+    push this 0
+    return
+function Drop.getRight 0
+    push argument 0
+    pop pointer 0
+    push this 0
+    push constant 9
+    add
+    return

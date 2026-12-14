@@ -1,0 +1,115 @@
+/**
+ * Game.jack - game logic for "Catch".
+ * Catch the falling blocks with the paddle. Each catch gives 1 point and every
+ * 5 points the blocks fall faster. Missing a block costs a life; 3 misses end
+ * the game. Controls: LEFT / RIGHT arrows move, ESC quits.
+ */
+class Game {
+    field Paddle paddle;
+    field Drop drop;
+    field int score;
+    field int lives;
+    field int speed;
+    field int seed;   // pseudo-random seed (Jack has no random function)
+
+    constructor Game new() {
+        let paddle = Paddle.new();
+        let score = 0;
+        let lives = 3;
+        let speed = 2;
+        let seed = 1234;
+        do showStatus();
+        do spawn();
+        return this;
+    }
+
+    method void dispose() {
+        do paddle.dispose();
+        if (~(drop = null)) {
+            do drop.dispose();
+        }
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** Prints "Score: n  Lives: n" in the top-left corner. */
+    method void showStatus() {
+        do Output.moveCursor(0, 0);
+        do Output.printString("Score: ");
+        do Output.printInt(score);
+        do Output.printString("   Lives: ");
+        do Output.printInt(lives);
+        do Output.printString("   ");
+        return;
+    }
+
+    /** Creates a new drop in a pseudo-random column (x between 20 and 460). */
+    method void spawn() {
+        var int col;
+        let seed = seed + 37;
+        if (seed > 20000) {
+            let seed = seed - 20000;
+        }
+        let col = seed - ((seed / 45) * 45);   // seed mod 45
+        let drop = Drop.new((col * 10) + 20, speed);
+        return;
+    }
+
+    /** True if the landed drop overlaps the paddle horizontally. */
+    method boolean isCaught() {
+        return ~((drop.getRight() < paddle.getLeft()) | (drop.getLeft() > paddle.getRight()));
+    }
+
+    /** If the current drop has reached the paddle's row, scores it or
+     *  takes a life, then creates the next drop. */
+    method void checkLanded() {
+        if (drop.hasLanded()) {
+            if (isCaught()) {
+                let score = score + 1;
+                if (((score / 5) * 5) = score) {
+                    if (speed < 5) {
+                        let speed = speed + 1;
+                    }
+                }
+            } else {
+                let lives = lives - 1;
+            }
+            do drop.dispose();
+            do showStatus();
+            if (lives > 0) {
+                do spawn();
+            }
+        }
+        return;
+    }
+
+    /** Main loop: read keys, move the paddle, move the drop, repeat. */
+    method void run() {
+        var int key;
+        var boolean exit;
+        let exit = false;
+
+        while (~exit) {
+            let key = Keyboard.keyPressed();
+            if (key = 130) { do paddle.moveLeft(); }
+            if (key = 132) { do paddle.moveRight(); }
+            if (key = 140) { let exit = true; }
+
+            if (lives > 0) {
+                do drop.fall();
+                do checkLanded();
+            }
+            if (lives = 0) { let exit = true; }
+            do Sys.wait(20);
+        }
+
+        do Output.moveCursor(10, 27);
+        if (lives = 0) {
+            do Output.printString("GAME OVER - score: ");
+            do Output.printInt(score);
+        } else {
+            do Output.printString("Bye!");
+        }
+        return;
+    }
+}
